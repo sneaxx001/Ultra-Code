@@ -15,3 +15,6 @@ keystore/
 
 # OS
 .DS_Store
+
+# Build artifacts
+*.apk

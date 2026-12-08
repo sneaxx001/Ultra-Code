@@ -40,9 +40,9 @@ data class UbuntuState(
 object Ubuntu {
 
     private val CANDIDATES = listOf(
-        "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.2-base-arm64.tar.gz",
-        "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/ubuntu-base-22.04.5-base-arm64.tar.gz",
-        "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04.4/release/ubuntu-base-22.04.4-base-arm64.tar.gz"
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.3-base-arm64.tar.gz",
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04-base-arm64.tar.gz",
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/ubuntu-base-22.04.5-base-arm64.tar.gz"
     )
 
     private const val MAX_REDIRECTS = 6
@@ -258,9 +258,19 @@ object Ubuntu {
                                 entry.isLink -> {
                                     out.parentFile?.mkdirs()
                                     val source = File(target, entry.linkName)
-                                    runCatching {
+                                    // Android sandboxes often deny link(); fall back to a copy.
+                                    val linked = runCatching {
                                         out.delete()
-                                        Files.createLink(Paths.get(out.absolutePath), Paths.get(source.absolutePath))
+                                        Files.createLink(
+                                            Paths.get(out.absolutePath),
+                                            Paths.get(source.absolutePath)
+                                        )
+                                    }.isSuccess
+                                    if (!linked && source.exists()) {
+                                        runCatching {
+                                            source.copyTo(out, overwrite = true)
+                                            applyMode(out, entry.mode)
+                                        }
                                     }
                                 }
                                 else -> {

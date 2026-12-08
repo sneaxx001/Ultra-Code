@@ -109,7 +109,7 @@ fun UltraBackground(animations: Boolean = true) {
 }
 
 /** Clickable modifier with press-down scale + ripple (every button in the app uses it). */
-fun Modifier.pressable(onClick: () -> Unit, pressedScale: Float = 0.968f): Modifier = composed {
+fun Modifier.pressable(pressedScale: Float = 0.968f, onClick: () -> Unit): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -168,7 +168,7 @@ fun ScreenHeader(
                     .clip(CircleShape)
                     .background(Ultra.card)
                     .border(1.dp, Ultra.line, CircleShape)
-                    .pressable(onBack),
+                    .pressable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
